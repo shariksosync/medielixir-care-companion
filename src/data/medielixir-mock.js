@@ -1,8 +1,19 @@
-export const demoPatientCredentials = { mobile: "9876543210", otp: "123456" };
+export const demoPatientCredentials = {
+  email: "ramprasad.bhat@example.com",
+  otp: "123456",
+  password: "Patient123",
+};
 export const demoAdminCredentials = { email: "admin@medielixir.com", password: "Admin123" };
 
-export function authenticatePatient(mobile, otp) {
-  return mobile === demoPatientCredentials.mobile && otp === demoPatientCredentials.otp;
+export function authenticatePatient(
+  email,
+  credential,
+  method = "otp",
+  expectedPassword = demoPatientCredentials.password,
+) {
+  if (email.trim().toLowerCase() !== demoPatientCredentials.email) return false;
+  if (method === "password") return credential === expectedPassword;
+  return credential.trim() === demoPatientCredentials.otp;
 }
 
 export function authenticateAdmin(email, password, expectedPassword = demoAdminCredentials.password) {

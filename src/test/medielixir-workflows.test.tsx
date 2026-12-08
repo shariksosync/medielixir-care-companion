@@ -32,8 +32,20 @@ describe("Medielixir complete frontend workflows", () => {
     expect(contactCount).toBeGreaterThanOrEqual(5);
   });
 
-  it("supports patient login, medicine status updates, contacts CRUD, camp registration, and SOS simulation", () => {
+  it("supports email-only patient login with OTP and password choice, medicine updates, contacts CRUD, camp registration, and SOS simulation", () => {
     render(<MedielixirApp />);
+    expect(screen.queryByLabelText(/Mobile number/i)).not.toBeInTheDocument();
+
+    // Verify patient password login works
+    fireEvent.click(screen.getByRole("button", { name: /^Password$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Fill demo details/i }));
+    expect(screen.getByLabelText(/Email address/i)).toHaveValue("ramprasad.bhat@example.com");
+    fireEvent.click(screen.getByRole("button", { name: /^Continue as Patient$/i }));
+    expect(screen.getByText(/Ramprasad Krishnaraj Bhat/i)).toBeInTheDocument();
+
+    // Log out and verify OTP email login also works
+    fireEvent.click(screen.getByRole("button", { name: /^More$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Log out/i }));
     loginAsPatient();
 
     // Home dashboard shows patient name and greeting

@@ -788,6 +788,23 @@
   color: var(--mx-text-muted);
 }
 
+.auth-method-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-method-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--mx-text);
+}
+
+.auth-method-switch {
+  background: var(--mx-bg);
+  border: 1px solid var(--mx-border);
+}
+
 .login-submit {
   width: 100%;
 }

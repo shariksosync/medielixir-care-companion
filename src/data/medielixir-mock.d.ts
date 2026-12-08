@@ -112,9 +112,14 @@ export interface MedielixirData {
   settings: SettingsRecord;
 }
 
-export const demoPatientCredentials: { mobile: string; otp: string };
+export const demoPatientCredentials: { email: string; otp: string; password: string };
 export const demoAdminCredentials: { email: string; password: string };
-export function authenticatePatient(mobile: string, otp: string): boolean;
+export function authenticatePatient(
+  email: string,
+  credential: string,
+  method?: "otp" | "password",
+  expectedPassword?: string,
+): boolean;
 export function authenticateAdmin(
   email: string,
   password: string,

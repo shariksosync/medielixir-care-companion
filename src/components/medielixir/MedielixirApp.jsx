@@ -47,32 +47,46 @@ function Brand({ name = "medielixir", onClick }) {
 
 function LoginScreen({ data, onLogin }) {
   const [role, setRole] = useState("patient");
-  const [mobile, setMobile] = useState("");
+  const [patientEmail, setPatientEmail] = useState("");
+  const [patientAuthMethod, setPatientAuthMethod] = useState("otp");
   const [otp, setOtp] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [patientPassword, setPatientPassword] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
   const [error, setError] = useState("");
 
   const fillDemo = () => {
     setError("");
     if (role === "patient") {
-      setMobile(demoPatientCredentials.mobile);
-      setOtp(demoPatientCredentials.otp);
+      setPatientEmail(demoPatientCredentials.email);
+      if (patientAuthMethod === "password") {
+        setPatientPassword(demoPatientCredentials.password);
+      } else {
+        setOtp(demoPatientCredentials.otp);
+      }
       return;
     }
-    setEmail(demoAdminCredentials.email);
-    setPassword(data.settings.demoPassword || demoAdminCredentials.password);
+    setAdminEmail(demoAdminCredentials.email);
+    setAdminPassword(data.settings.demoPassword || demoAdminCredentials.password);
   };
 
   const submit = (event) => {
     event.preventDefault();
     setError("");
     if (role === "patient") {
-      if (!authenticatePatient(mobile.trim(), otp.trim())) {
-        setError("Those demo details don’t match. Please check the sample sign-in below.");
+      const credential = patientAuthMethod === "password" ? patientPassword : otp;
+      if (!authenticatePatient(patientEmail, credential, patientAuthMethod)) {
+        setError(
+          patientAuthMethod === "password"
+            ? "That demo email or password isn’t correct."
+            : "That demo email or one-time code doesn’t match. Please check the sample sign-in below.",
+        );
         return;
       }
-      const patient = data.patients.find((item) => item.phone === mobile.trim());
+      const normalizedEmail = patientEmail.trim().toLowerCase();
+      const patient = data.patients.find(
+        (item) => (item.email || "").trim().toLowerCase() === normalizedEmail,
+      );
       if (!patient) {
         setError("This patient record is not available in the sample list.");
         return;
@@ -80,7 +94,7 @@ function LoginScreen({ data, onLogin }) {
       onLogin({ role: "patient", patientId: patient.id });
       return;
     }
-    if (!authenticateAdmin(email, password, data.settings.demoPassword)) {
+    if (!authenticateAdmin(adminEmail, adminPassword, data.settings.demoPassword)) {
       setError("That demo email or password isn’t correct.");
       return;
     }
@@ -121,10 +135,54 @@ function LoginScreen({ data, onLogin }) {
             <>
               <div className="login-form-heading">
                 <h2>Patient sign-in</h2>
-                <p>Use your registered mobile number and demo code.</p>
+                <p>Use your registered email with a one-time code or password.</p>
               </div>
-              <Field label="Mobile number" value={mobile} onChange={setMobile} type="tel" required placeholder="10-digit mobile number" />
-              <Field label="One-time code" value={otp} onChange={setOtp} inputMode="numeric" required placeholder="6-digit code" />
+              <Field
+                label="Email address"
+                value={patientEmail}
+                onChange={setPatientEmail}
+                type="email"
+                required
+                placeholder="name@example.com"
+              />
+              <div className="auth-method-block">
+                <span className="auth-method-label">Verify using</span>
+                <div className="segmented-control auth-method-switch" role="group" aria-label="Choose verification method">
+                  <button
+                    type="button"
+                    aria-pressed={patientAuthMethod === "otp"}
+                    onClick={() => { setPatientAuthMethod("otp"); setError(""); }}
+                  >
+                    One-time code
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={patientAuthMethod === "password"}
+                    onClick={() => { setPatientAuthMethod("password"); setError(""); }}
+                  >
+                    Password
+                  </button>
+                </div>
+              </div>
+              {patientAuthMethod === "otp" ? (
+                <Field
+                  label="One-time code"
+                  value={otp}
+                  onChange={setOtp}
+                  inputMode="numeric"
+                  required
+                  placeholder="6-digit code"
+                />
+              ) : (
+                <Field
+                  label="Password"
+                  value={patientPassword}
+                  onChange={setPatientPassword}
+                  type="password"
+                  required
+                  placeholder="Enter demo password"
+                />
+              )}
             </>
           ) : (
             <>
@@ -132,8 +190,8 @@ function LoginScreen({ data, onLogin }) {
                 <h2>Care team sign-in</h2>
                 <p>Access patient care and service management.</p>
               </div>
-              <Field label="Work email" value={email} onChange={setEmail} type="email" required placeholder="name@medielixir.com" />
-              <Field label="Password" value={password} onChange={setPassword} type="password" required placeholder="Enter demo password" />
+              <Field label="Work email" value={adminEmail} onChange={setAdminEmail} type="email" required placeholder="name@medielixir.com" />
+              <Field label="Password" value={adminPassword} onChange={setAdminPassword} type="password" required placeholder="Enter demo password" />
             </>
           )}
           {error ? <p className="form-error" role="alert">{error}</p> : null}
@@ -149,7 +207,15 @@ function LoginScreen({ data, onLogin }) {
             <button type="button" className="text-link" onClick={fillDemo}>Fill demo details</button>
           </div>
           {role === "patient" ? (
-            <p>Mobile <strong>9876543210</strong><span>·</span> Code <strong>123456</strong></p>
+            <p>
+              Email <strong>{demoPatientCredentials.email}</strong>
+              <span>·</span>
+              {patientAuthMethod === "otp" ? (
+                <>Code <strong>{demoPatientCredentials.otp}</strong></>
+              ) : (
+                <>Password <strong>{demoPatientCredentials.password}</strong></>
+              )}
+            </p>
           ) : (
             <p>Email <strong>admin@medielixir.com</strong><span>·</span> Password <strong>{data.settings.demoPassword}</strong></p>
           )}
@@ -358,6 +424,7 @@ export function MedielixirApp() {
     setSession(nextSession);
     setSection(nextSession.role === "patient" ? "home" : "dashboard");
     setSectionIntent(null);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const logout = () => {
@@ -365,6 +432,7 @@ export function MedielixirApp() {
     setSection("home");
     setSectionIntent(null);
     setToast("");
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
