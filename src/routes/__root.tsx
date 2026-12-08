@@ -80,20 +80,41 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Medielixir | Patient Care & Safety" },
-      { name: "description", content: "A patient and care-team companion for health plans, medical camps, medicines, and safety support in Mumbai." },
+      {
+        name: "description",
+        content:
+          "A patient and care-team companion for health plans, medical camps, medicines, and safety support in Mumbai.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Medielixir | Patient Care & Safety" },
-      { property: "og:description", content: "A patient and care-team companion for health plans, medical camps, medicines, and safety support in Mumbai." },
+      {
+        property: "og:description",
+        content:
+          "A patient and care-team companion for health plans, medical camps, medicines, and safety support in Mumbai.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+      },
+      {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

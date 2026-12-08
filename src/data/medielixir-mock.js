@@ -5,8 +5,8 @@ export function authenticatePatient(mobile, otp) {
   return mobile === demoPatientCredentials.mobile && otp === demoPatientCredentials.otp;
 }
 
-export function authenticateAdmin(email, password) {
-  return email.trim().toLowerCase() === demoAdminCredentials.email && password === demoAdminCredentials.password;
+export function authenticateAdmin(email, password, expectedPassword = demoAdminCredentials.password) {
+  return email.trim().toLowerCase() === demoAdminCredentials.email && password === expectedPassword;
 }
 
 export const initialDoctors = [
@@ -44,7 +44,7 @@ export const initialMedicines = [
   { id: "med-06", patientId: "MED-26003", name: "Atorvastatin", dosage: "20 mg", frequency: "Once daily", schedule: ["21:00"], startDate: "2026-05-15", endDate: "2027-05-15", instructions: "Take in the evening", doctorId: "doc-02", active: true, todayStatus: { "21:00": "Upcoming" } },
   { id: "med-07", patientId: "MED-26003", name: "Aspirin", dosage: "75 mg", frequency: "Once daily", schedule: ["08:00"], startDate: "2026-05-15", endDate: "2027-05-15", instructions: "Take after breakfast", doctorId: "doc-02", active: true, todayStatus: { "08:00": "Taken" } },
   { id: "med-08", patientId: "MED-26004", name: "Sumatriptan", dosage: "50 mg", frequency: "As needed", schedule: ["12:00"], startDate: "2026-07-20", endDate: "2027-01-20", instructions: "Use only when prescribed for migraine", doctorId: "doc-04", active: true, todayStatus: { "12:00": "Upcoming" } },
-  { id: "med-09", patientId: "MED-26005", name: "Losartan", dosage: "25 mg", frequency: "Once daily", schedule: ["08:30"], startDate: "2026-06-01", endDate: "2027-06-01", instructions: "Take with water", doctorId: "doc-01", active: true, todayStatus: { "08:30": "Upcoming" } },
+  { id: "med-09", patientId: "MED-26005", name: "Losartan", dosage: "25 mg", frequency: "Once daily", schedule: ["08:30"], startDate: "2026-06-01", endDate: "2027-06-01", instructions: "Take with water", doctorId: "doc-01", active: true, todayStatus: { "08:30": "Missed" } },
   { id: "med-10", patientId: "MED-26006", name: "Budesonide inhaler", dosage: "200 mcg", frequency: "Twice daily", schedule: ["08:00", "20:00"], startDate: "2026-09-01", endDate: "2027-03-01", instructions: "Rinse mouth after use", doctorId: "doc-04", active: true, todayStatus: { "08:00": "Taken", "20:00": "Upcoming" } },
   { id: "med-11", patientId: "MED-26007", name: "Metformin", dosage: "500 mg", frequency: "Twice daily", schedule: ["08:00", "20:00"], startDate: "2026-08-10", endDate: "2027-02-10", instructions: "Take with meals", doctorId: "doc-03", active: true, todayStatus: { "08:00": "Upcoming", "20:00": "Upcoming" } },
   { id: "med-12", patientId: "MED-26008", name: "Alendronate", dosage: "70 mg", frequency: "Once weekly", schedule: ["09:00"], startDate: "2026-09-01", endDate: "2027-09-01", instructions: "Take with water before food", doctorId: "doc-02", active: true, todayStatus: { "09:00": "Taken" } },
@@ -78,6 +78,6 @@ export function makeInitialData() {
     medicines: initialMedicines.map((medicine) => ({ ...medicine, schedule: [...medicine.schedule], todayStatus: { ...medicine.todayStatus } })),
     notifications: initialNotifications.map((notification) => ({ ...notification })),
     alerts: initialAlerts.map((alert) => ({ ...alert })),
-    settings: { businessName: "Medielixir", email: "support@medielixir.com", phone: "9876543210", address: "Mumbai, Maharashtra, India", adminName: "Medielixir Care Team", demoPassword: "Admin123", medicineAlerts: true, campUpdates: true, emergencyAlerts: true },
+    settings: { businessName: "Medielixir", tagline: "Mumbai Community Care & Safety", email: "support@medielixir.com", phone: "9876543210", address: "Mumbai, Maharashtra, India", adminName: "Medielixir Care Team", demoPassword: "Admin123", medicineAlerts: true, campUpdates: true, emergencyAlerts: true },
   };
 }

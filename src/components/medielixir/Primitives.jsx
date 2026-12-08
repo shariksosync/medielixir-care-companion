@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 const iconShapes = {
   home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v11h14V9M9 20v-6h6v6" /></>,
   camp: <><path d="M4 20h16M6 20V9l6-5 6 5v11M9 12h6M9 15h6" /></>,
@@ -35,6 +37,9 @@ const iconShapes = {
   filter: <><path d="M4 6h16M7 12h10M10 18h4" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
   history: <><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
+  eye: <><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="2.5" /></>,
+  pause: <><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></>,
+  play: <path d="m7 5 12 7-12 7V5Z" />,
 };
 
 export function Icon({ name, size = 18, className = "" }) {
@@ -45,21 +50,50 @@ export function Icon({ name, size = 18, className = "" }) {
   );
 }
 
-export function ActionButton({ children, variant = "primary", size = "regular", icon, type = "button", onClick, disabled = false, className = "" }) {
+export function ActionButton({
+  children,
+  variant = "primary",
+  size = "regular",
+  icon,
+  type = "button",
+  onClick,
+  disabled = false,
+  className = "",
+  form,
+  ...rest
+}) {
   return (
-    <button className={`action-button action-button--${variant} action-button--${size} ${className}`} type={type} onClick={onClick} disabled={disabled}>
+    <button
+      className={`action-button action-button--${variant} action-button--${size} ${className}`}
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      form={form}
+      {...rest}
+    >
       {icon ? <Icon name={icon} size={17} /> : null}
       {children}
     </button>
   );
 }
 
-export function IconButton({ label, icon, onClick, className = "" }) {
-  return <button aria-label={label} title={label} className={`icon-button ${className}`} type="button" onClick={onClick}><Icon name={icon} /></button>;
+export function IconButton({ label, icon, onClick, className = "", disabled = false }) {
+  return (
+    <button
+      aria-label={label}
+      title={label}
+      className={`icon-button ${className}`}
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <Icon name={icon} />
+    </button>
+  );
 }
 
 export function Avatar({ name = "Medielixir", size = "regular", tone = "teal" }) {
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "M";
   return <span aria-hidden="true" className={`avatar avatar--${size} avatar--${tone}`}>{initials}</span>;
 }
 
@@ -70,17 +104,47 @@ export function StatusBadge({ children, tone = "neutral" }) {
 export function PageTitle({ eyebrow, title, subtitle, action }) {
   return (
     <div className="page-title-row">
-      <div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1>{subtitle ? <p className="page-subtitle">{subtitle}</p> : null}</div>
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        {subtitle ? <p className="page-subtitle">{subtitle}</p> : null}
+      </div>
       {action ? <div className="page-title-action">{action}</div> : null}
     </div>
   );
 }
 
-export function Field({ label, value, onChange, type = "text", placeholder = "", required = false, min, max, hint, name }) {
+export function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+  placeholder = "",
+  required = false,
+  min,
+  max,
+  hint,
+  name,
+  inputMode,
+  disabled = false,
+  readOnly = false,
+}) {
   return (
     <label className="field">
       <span>{label}{required ? <i aria-hidden="true"> *</i> : null}</span>
-      <input name={name} type={type} value={value ?? ""} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} required={required} min={min} max={max} />
+      <input
+        name={name}
+        type={type}
+        value={value ?? ""}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        required={required}
+        min={min}
+        max={max}
+        inputMode={inputMode}
+        disabled={disabled}
+        readOnly={readOnly}
+      />
       {hint ? <small>{hint}</small> : null}
     </label>
   );
@@ -91,22 +155,46 @@ export function SelectField({ label, value, onChange, options, required = false,
     <label className="field">
       <span>{label}{required ? <i aria-hidden="true"> *</i> : null}</span>
       <select name={name} value={value ?? ""} onChange={(event) => onChange(event.target.value)} required={required}>
-        {options.map((option) => <option key={typeof option === "string" ? option : option.value} value={typeof option === "string" ? option : option.value}>{typeof option === "string" ? option : option.label}</option>)}
+        {options.map((option) => (
+          <option key={typeof option === "string" ? option : option.value} value={typeof option === "string" ? option : option.value}>
+            {typeof option === "string" ? option : option.label}
+          </option>
+        ))}
       </select>
     </label>
   );
 }
 
-export function TextAreaField({ label, value, onChange, placeholder = "", rows = 3 }) {
-  return <label className="field"><span>{label}</span><textarea rows={rows} value={value ?? ""} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} /></label>;
+export function TextAreaField({ label, value, onChange, placeholder = "", rows = 3, required = false }) {
+  return (
+    <label className="field">
+      <span>{label}{required ? <i aria-hidden="true"> *</i> : null}</span>
+      <textarea rows={rows} value={value ?? ""} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} required={required} />
+    </label>
+  );
 }
 
 export function Modal({ open, title, onClose, children, footer }) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="modal-panel" role="dialog" aria-modal="true" aria-label={title}>
-        <header className="modal-header"><div><p className="eyebrow">Medielixir</p><h2>{title}</h2></div><IconButton label="Close dialog" icon="close" onClick={onClose} /></header>
+        <header className="modal-header">
+          <div>
+            <p className="eyebrow">Medielixir</p>
+            <h2>{title}</h2>
+          </div>
+          <IconButton label="Close dialog" icon="close" onClick={onClose} />
+        </header>
         <div className="modal-content">{children}</div>
         {footer ? <footer className="modal-footer">{footer}</footer> : null}
       </section>
@@ -114,6 +202,31 @@ export function Modal({ open, title, onClose, children, footer }) {
   );
 }
 
+export function ConfirmModal({ open, title, message, confirmLabel = "Confirm", cancelLabel = "Cancel", variant = "danger", onConfirm, onClose }) {
+  return (
+    <Modal
+      open={open}
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <ActionButton variant="outline" onClick={onClose}>{cancelLabel}</ActionButton>
+          <ActionButton variant={variant} onClick={onConfirm}>{confirmLabel}</ActionButton>
+        </>
+      }
+    >
+      <p className="modal-description">{message}</p>
+    </Modal>
+  );
+}
+
 export function EmptyState({ icon = "clipboard", title, detail, action }) {
-  return <div className="empty-state"><span className="empty-state-icon"><Icon name={icon} size={23} /></span><h3>{title}</h3><p>{detail}</p>{action || null}</div>;
+  return (
+    <div className="empty-state">
+      <span className="empty-state-icon"><Icon name={icon} size={23} /></span>
+      <h3>{title}</h3>
+      <p>{detail}</p>
+      {action || null}
+    </div>
+  );
 }
