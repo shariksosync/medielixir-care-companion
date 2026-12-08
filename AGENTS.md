@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Medielixir application architecture
+- Keep the prototype frontend-only: `src/data/medielixir-mock.js` owns the in-memory sample records, the root route owns the shared session state and role layouts, and patient/admin screen modules render that shared state; avoid persistence or service integrations because the prototype is intentionally session-only.

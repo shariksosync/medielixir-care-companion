@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/sharik10ahmed/medielixir-care-companion-fb0818bc",
+  "capabilities": [
+    { "capability": "code", "source": "GitHub repository", "outcome": "Port the existing Medielixir React screens and sample data into the active project, then complete the app shell and styling.", "status": "in_progress", "next_action": "Complete the role-based app and verify its patient/admin workflows." },
+    { "capability": "schema", "source": "None detected", "outcome": "Not applicable: the requested prototype uses local in-memory mock data and no database.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "records", "source": "Bundled src/data/medielixir-mock.js", "outcome": "Preserve the eight patient, four doctor, five camp, twelve medicine, ten notification, and four alert demo records.", "status": "in_progress", "next_action": "Verify representative records and shared admin-to-patient state changes." },
+    { "capability": "auth identities", "source": "Bundled demo credentials in src/data/medielixir-mock.js", "outcome": "Keep the two explicitly requested demo sign-in paths; no real user accounts or password migration are present.", "status": "in_progress", "next_action": "Verify patient and admin demo sign-in and logout." },
+    { "capability": "authorization", "source": "Client-side role checks requested by the prototype", "outcome": "Use role-based screen navigation for demonstration only; this does not provide production access control.", "status": "in_progress", "next_action": "Verify patient and admin see their separate interfaces." },
+    { "capability": "uploaded file bytes", "source": "None detected", "outcome": "No uploaded-file storage or file exports are present.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "external providers", "source": "None detected", "outcome": "No external service integrations are present or required for the frontend-only prototype.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "public endpoints", "source": "None detected", "outcome": "No externally called endpoints are present or required.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "callbacks", "source": "None detected", "outcome": "No OAuth or other provider callbacks are present.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "webhooks", "source": "None detected", "outcome": "No incoming provider webhooks are present.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "schedules", "source": "In-app demonstration state only", "outcome": "No background jobs or real reminder schedules are present; keep reminders visibly simulated.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "secrets", "source": "No environment variables or secret files detected", "outcome": "No provider credentials are needed for this prototype.", "status": "not_applicable", "next_action": "None." },
+    { "capability": "cutover", "source": "GitHub source repository; no live service configuration detected", "outcome": "No provider or database cutover is required; the target remains a local-state demonstration.", "status": "in_progress", "next_action": "Verify the target preview before calling the code migration complete." },
+    { "capability": "verification", "source": "Target app preview and existing tests", "outcome": "Not yet verified.", "status": "pending", "next_action": "Run focused tests and exercise both demo roles and shared-state workflows in the preview." }
+  ]
+}
